@@ -1,0 +1,81 @@
+name: Desktop checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev xvfb xauth xdotool
+      - run: rustup component add rustfmt clippy
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npx prettier --check src
+      - run: npm test
+      - run: npm run build
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Check Linux discovery without starting a game
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eo pipefail
+          cargo run --locked --manifest-path src-tauri/Cargo.toml --example player_probe | grep -E '^status=(missing|flatpak|experimental) '
+      - name: Windows package
+        if: runner.os == 'Windows'
+        run: npm run tauri -- build --bundles nsis --ci -- --locked
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: npm run tauri -- build --bundles deb,appimage --ci -- --locked
+      - name: Verify the packaged Linux window under X11
+        if: runner.os == 'Linux'
+        timeout-minutes: 2
+        run: |
+          dpkg-deb -x src-tauri/target/release/bundle/deb/*.deb "$RUNNER_TEMP/nexstrap-deb"
+          xvfb-run -a dbus-run-session -- bash scripts/linux-smoke.sh "$RUNNER_TEMP/nexstrap-deb/usr/bin/nexstrap"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+      - name: Check AppImage and Sober discovery
+        if: runner.os == 'Linux'
+        timeout-minutes: 12
+        run: |
+          set -eo pipefail
+          image=("$PWD"/src-tauri/target/release/bundle/appimage/*.AppImage)
+          (cd "$RUNNER_TEMP" && "${image[0]}" --appimage-extract >/dev/null)
+          xvfb-run -a dbus-run-session -- bash scripts/linux-smoke.sh "$RUNNER_TEMP/squashfs-root/AppRun"
+          sudo apt-get install -y flatpak
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub org.vinegarhq.Sober
+          cargo run --locked --manifest-path src-tauri/Cargo.toml --example player_probe | grep '^status=experimental '
+  rustsec:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit --file src-tauri/Cargo.lock
