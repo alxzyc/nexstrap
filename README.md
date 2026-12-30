@@ -17,6 +17,8 @@ Veja [medições na Empty Baseplate](docs/BENCHMARK-0.2.md). Para desfazer, fech
 
 ## Desenvolvimento
 
+Para compilar no Ubuntu 24.04 x64, execute `bash scripts/linux-setup.sh` e depois `bash scripts/linux-release.sh`. Com WSL 2 ativo no Windows, `.\scripts\wsl-build.ps1` importa uma distribuição isolada e copia os pacotes para `artifacts/0.2.0/linux-x64`. A validação automática abre as janelas em Xvfb e verifica a descoberta do Flatpak. Uma sessão gráfica com aceleração 3D é necessária para testar o jogo no Sober.
+
 Use Node 24 LTS ou 26, npm, Rust estável com rustfmt e Clippy e os [pré-requisitos do Tauri 2](https://v2.tauri.app/start/prerequisites/). Windows usa MSVC com SDK e WebView2 na CI. Linux requer WebKitGTK 4.1. Execute na raiz.
 
 ```sh
