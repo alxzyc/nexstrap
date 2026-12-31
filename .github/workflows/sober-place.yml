@@ -1,0 +1,27 @@
+name: Sober public place check
+on: workflow_dispatch
+permissions: {}
+jobs:
+  place:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Prepare isolated desktop
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y flatpak dbus-x11 xvfb xauth imagemagick tesseract-ocr
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.vinegarhq.Sober
+      - name: Inspect startup for Empty Baseplate on a fresh account-free runner
+        run: |
+          xvfb-run -a dbus-run-session -- bash -eu <<'SCRIPT'
+          flatpak run org.vinegarhq.Sober 'roblox://placeId=6888797' > /tmp/sober.log 2>&1 &
+          sleep 25
+          import -window root /tmp/desktop.png
+          tesseract /tmp/desktop.png stdout 2>/dev/null | head -c 600
+          if grep -Eqi 'join(ed|ing) game.*6888797' /tmp/sober.log; then
+            echo 'Join request detected. Confirm gameplay separately.'
+          else
+            echo '::warning::No game join observed'
+          fi
+          SCRIPT
