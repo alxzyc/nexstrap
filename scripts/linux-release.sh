@@ -25,5 +25,5 @@ cp "${image[0]}" "$stage/appimage"
 xvfb-run -a dbus-run-session -- bash scripts/linux-smoke.sh "$stage/squashfs-root/AppRun"
 cp "${deb[0]}" "${image[0]}" "$out/"
 (cd "$out" && sha256sum ./*.deb ./*.AppImage > SHA256SUMS)
-flatpak info org.vinegarhq.Sober --show-version
+flatpak info --show-commit org.vinegarhq.Sober
 cargo run --locked --manifest-path src-tauri/Cargo.toml --example player_probe | grep '^status=experimental '

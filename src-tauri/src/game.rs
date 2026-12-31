@@ -413,12 +413,14 @@ impl GameAdapter for RobloxAdapter {
     fn discover(&self) -> Installation {
         sober_installation(|scope| {
             let result = std::process::Command::new("/usr/bin/flatpak")
-                .args(["info", scope, "--show-version", "org.vinegarhq.Sober"])
+                .args(["info", scope, "--show-commit", "org.vinegarhq.Sober"])
                 .output()?;
-            Ok(result
-                .status
-                .success()
-                .then(|| String::from_utf8_lossy(&result.stdout).into_owned()))
+            Ok(result.status.success().then(|| {
+                format!(
+                    "commit {:.12}",
+                    String::from_utf8_lossy(&result.stdout).trim()
+                )
+            }))
         })
     }
     fn matches(&self, p: &Process) -> bool {
