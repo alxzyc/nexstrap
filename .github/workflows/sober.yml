@@ -1,0 +1,40 @@
+name: Sober startup
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install display and Flatpak dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak xvfb xauth xdotool dbus-x11 libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libssl-dev
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub org.vinegarhq.Sober
+      - name: Compile the Nexstrap adapter
+        run: cargo build --manifest-path src-tauri/Cargo.toml --locked --example player_probe
+      - name: Check discovery and first-run window
+        timeout-minutes: 2
+        run: |
+          xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
+            export LIBGL_ALWAYS_SOFTWARE=1
+            probe=src-tauri/target/debug/examples/player_probe
+            "$probe" | grep "^status=experimental "
+            "$probe" home &
+            launcher=$!
+            for i in {1..45}; do
+              if xdotool search --onlyvisible --name "[Ss]ober" >/dev/null; then
+                echo "Sober window visible"
+                wait "$launcher"
+                exit 0
+              fi
+              sleep 1
+            done
+            flatpak ps --columns=application
+            exit 1
+          '
