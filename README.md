@@ -8,7 +8,7 @@ Abra **Problemas** no menu lateral para pesquisar sintomas e mensagens de erro. 
 - **Linux** — abra o DEB com o instalador de pacotes ou permita a execução do AppImage. Se faltar uma biblioteca, consulte o [guia do FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html). Verifique também a configuração do [Flatpak](https://flatpak.org/setup/) e os [requisitos do Sober](https://vinegarhq.org/Sober/Installation.html).
 - **Partidas** — confira o [estado dos serviços do Roblox](https://status.roblox.com/) antes de reinstalar.
 
-## Instalação do Sober na versão em desenvolvimento
+## Instalação do Sober a partir da versão 0.2.1
 
 Na primeira abertura no Linux, o Nexstrap verifica se o Sober está instalado para o usuário ou para o sistema. Se faltar, baixa o Sober e os runtimes do Flathub para o usuário atual. O download pode ocupar vários GB. O DEB declara o Flatpak como dependência. Para AppImage, instale o Flatpak antes de abrir. Se o download falhar, use **Instalar Sober** para tentar novamente. O primeiro acesso ao Roblox ainda exige a configuração do Sober. No WSL 2 testado, a ausência das tabelas DMI impede a partida.
 
@@ -31,7 +31,7 @@ Veja [medições na Empty Baseplate](docs/BENCHMARK-0.2.md). Para desfazer, fech
 
 ## Desenvolvimento
 
-Para compilar no Ubuntu 24.04 x64, execute `bash scripts/linux-setup.sh` e depois `bash scripts/linux-release.sh`. Com WSL 2 ativo no Windows, `.\scripts\wsl-build.ps1` importa uma distribuição isolada e copia os pacotes para `artifacts/0.2.0/linux-x64`. A validação automática abre as janelas em Xvfb e verifica a descoberta do Flatpak. Uma sessão gráfica com aceleração 3D é necessária para testar o jogo no Sober.
+Para compilar no Ubuntu 24.04 x64, execute `bash scripts/linux-setup.sh` e depois `bash scripts/linux-release.sh`. Com WSL 2 ativo no Windows, `.\scripts\wsl-build.ps1` importa uma distribuição isolada e copia os pacotes para `artifacts/0.2.1/linux-x64`. A validação automática abre as janelas em Xvfb e verifica a descoberta do Flatpak. Uma sessão gráfica com aceleração 3D é necessária para testar o jogo no Sober.
 
 Use Node 24 LTS ou 26, npm, Rust estável com rustfmt e Clippy e os [pré-requisitos do Tauri 2](https://v2.tauri.app/start/prerequisites/). Windows usa MSVC com SDK e WebView2 na CI. Linux requer WebKitGTK 4.1. Execute na raiz.
 
