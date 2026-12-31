@@ -158,8 +158,63 @@ nav button.current {
 nav button:nth-child(7) {
   margin-top: 19px;
 }
-nav button:last-child {
+nav button:nth-child(9) {
   margin-top: auto;
+}
+.solutions {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.solutions input {
+  flex: 1;
+  min-width: 180px;
+}
+.solutions button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--active);
+  border-color: var(--accent);
+}
+.solutions details {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.solutions summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+.solutions summary::-webkit-details-marker {
+  display: none;
+}
+.solutions summary:hover {
+  background: var(--hover);
+}
+.solutions summary:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.solutions small {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+.solutions details[open] svg.lucide-chevron-down {
+  transform: rotate(180deg);
+}
+.solutions details p {
+  margin: 0 18px 16px;
+  max-width: 78ch;
+  line-height: 1.7;
+}
+.solutions details button {
+  margin: 0 18px 16px;
 }
 footer {
   font-size: 12px;

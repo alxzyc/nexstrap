@@ -17,6 +17,7 @@ type Status = {
   page: number;
   draft?: Profile;
   busy: boolean;
+  installingSober?: boolean;
   error: string;
   notice: string;
   pending: number;
@@ -59,6 +60,26 @@ export async function work(fn: () => Promise<void>, notice = "") {
   }
 }
 export const reload = () => work(refresh);
+export const openResource = (resource: string) =>
+  work(() => invoke<void>("help_resource", { resource }));
+export function setupSober(game: Snapshot["game"]) {
+  if (!game.name.includes("Sober") || get().busy) return;
+  if (game.status !== "missing" && !game.launch) return;
+  const key = "nexstrap.sober.setup.v1";
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  if (!game.launch) return installSober();
+}
+export const installSober = () =>
+  work(async () => {
+    set({ installingSober: true });
+    try {
+      await invoke("install_sober");
+      await refresh();
+    } finally {
+      set({ installingSober: false });
+    }
+  });
 export async function poll() {
   const s = await invoke<Sample>("sample");
   const { points, sample } = get();

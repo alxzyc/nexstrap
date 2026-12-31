@@ -8,10 +8,11 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { invoke } from "@tauri-apps/api/core";
-import { set, get } from "./store";
+import { set, get, setupSober, installSober } from "./store";
 import type { Snapshot } from "./model";
 import Library from "./Library";
 import System from "./System";
+import Problems from "./Problems";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const fixture = (): Snapshot => ({
   prefs: {
@@ -73,9 +74,66 @@ beforeEach(() => {
     key === "snapshot" ? get().data : undefined,
   );
 });
+it("filters solutions and sends only an approved resource ID", async () => {
+  render(<Problems />);
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "WSL DMI" } });
+  fireEvent.click(screen.getByText(/Incompatible Kernel Configuration/));
+  expect(screen.getByText(/CONFIG_DMI_SYSFS/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Sober · FAQ" }));
+  await waitFor(() =>
+    expect(invoke).toHaveBeenCalledWith("help_resource", {
+      resource: "trouble",
+    }),
+  );
+  fireEvent.change(search, { target: { value: "gravação" } });
+  expect(screen.getByText(/gravação bloqueada/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Linux · Sober" }));
+  fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+  expect(screen.getByText(/AppImage não abre/)).toBeTruthy();
+});
+it("suggests relevant fixes for a missing Linux runtime", () => {
+  const data = fixture();
+  data.game.name = "Roblox · Sober";
+  data.game.status = "flatpak";
+  data.prefs.language = "en";
+  set({ data });
+  const { container } = render(<Problems />);
+  expect(container.querySelector("summary")?.textContent).toContain(
+    "Flatpak missing",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "View diagnostics" }));
+  expect(get().page).toBe(7);
+});
 afterEach(() => {
+  localStorage.removeItem("nexstrap.sober.setup.v1");
   cleanup();
   vi.clearAllMocks();
+});
+it("installs Sober once and refreshes discovery", async () => {
+  const game = { ...fixture().game, name: "Roblox · Sober" };
+  await setupSober(game);
+  await setupSober(game);
+  expect(vi.mocked(invoke).mock.calls.map(([key]) => key)).toEqual([
+    "install_sober",
+    "snapshot",
+  ]);
+});
+it("skips Windows, missing Flatpak and existing installations", async () => {
+  const game = { ...fixture().game, name: "Roblox · Sober" };
+  await setupSober(fixture().game);
+  await setupSober({ ...game, status: "flatpak" });
+  await setupSober({ ...game, launch: true, status: "experimental" });
+  await setupSober(game);
+  expect(invoke).not.toHaveBeenCalled();
+});
+it("allows a manual retry after a failed download", async () => {
+  vi.mocked(invoke).mockRejectedValueOnce("sober_install");
+  await setupSober({ ...fixture().game, name: "Roblox · Sober" });
+  expect(get().error).toContain("Flathub");
+  expect(get().installingSober).toBe(false);
+  await installSober();
+  expect(get().error).toBe("");
 });
 it("keeps writes unavailable while editing an offline draft", () => {
   render(<Library />);

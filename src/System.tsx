@@ -228,6 +228,9 @@ export default function System() {
             {errors.map((k) => message(k, t)).join(" · ") ||
               t("Nenhum erro registrado.", "No errors recorded.")}
           </p>
+          <button onClick={() => go(9)}>
+            {t("Ver soluções", "Find help")}
+          </button>
         </section>
       </div>
     );

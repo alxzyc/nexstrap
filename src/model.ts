@@ -201,6 +201,10 @@ export function message(k: string, t: T) {
     corrupt: t("JSON corrompido", "Corrupted JSON"),
     invalid: t("Configuração inválida", "Invalid configuration"),
     unsupported: t("Opção ou valor sem suporte", "Unsupported option or value"),
+    sober_install: t(
+      "Falha ao instalar o Sober pelo Flathub. Confira a conexão e tente novamente.",
+      "Sober installation from Flathub failed. Check your connection and retry.",
+    ),
     link: t(
       "Use o ID ou um link público do Roblox sem parâmetros.",
       "Use a place ID or public Roblox link without parameters.",

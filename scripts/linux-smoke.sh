@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export GDK_BACKEND=x11
+export NEXSTRAP_SKIP_SOBER_INSTALL=1
 export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_DATA_HOME
 XDG_DATA_HOME=$(mktemp -d)

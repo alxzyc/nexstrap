@@ -16,6 +16,7 @@ import {
   Layers,
   Cpu,
   Stethoscope,
+  CircleHelp,
   Settings,
   RefreshCw,
   X,
@@ -39,11 +40,14 @@ import {
   monitor,
   start,
   help,
+  installSober,
+  setupSober,
   active,
 } from "./store";
 import "./style.css";
 const Library = lazy(() => import("./Library"));
 const System = lazy(() => import("./System"));
+const Problems = lazy(() => import("./Problems"));
 const icons = [
   House,
   Gamepad2,
@@ -54,6 +58,7 @@ const icons = [
   Cpu,
   Stethoscope,
   Settings,
+  CircleHelp,
 ];
 const titles = () => [
   t("Início", "Home"),
@@ -65,11 +70,13 @@ const titles = () => [
   "Hardware",
   t("Diagnóstico", "Diagnostics"),
   t("Ajustes", "Settings"),
+  t("Problemas", "Troubleshooting"),
 ];
 export function Launch({ games = false }: { games?: boolean }) {
-  const { data, sample, pending, busy } = useApp();
+  const { data, sample, pending, busy, installingSober } = useApp();
   const [url, input] = useState("");
   const g = data!.game;
+  const missingSober = g.name.includes("Sober") && g.status === "missing";
   const waiting = pending > Date.now();
   return (
     <div className="flex flex-wrap gap-3 items-center">
@@ -89,9 +96,13 @@ export function Launch({ games = false }: { games?: boolean }) {
       <button
         className="primary large"
         disabled={busy || !sample || sample.running || waiting}
-        onClick={() => (g.launch ? start(url) : help())}
+        onClick={() =>
+          g.launch ? start(url) : missingSober ? installSober() : help()
+        }
       >
-        {sample?.running ? (
+        {installingSober ? (
+          <LoaderCircle className="spin" />
+        ) : sample?.running ? (
           <Activity />
         ) : waiting ? (
           <LoaderCircle className="spin" />
@@ -100,17 +111,21 @@ export function Launch({ games = false }: { games?: boolean }) {
         ) : (
           <ArrowUpRight />
         )}
-        {sample?.running
-          ? t("Em execução", "Running")
-          : waiting
-            ? t("Iniciando…", "Starting…")
-            : g.launch
-              ? t("Jogar agora", "Play now")
-              : g.name.includes("Sober")
-                ? t("Conhecer Sober", "About Sober")
-                : g.versions.length
-                  ? t("Reparar instalação", "Repair installation")
-                  : t("Baixar Roblox", "Get Roblox")}
+        {installingSober
+          ? t("Instalando Sober…", "Installing Sober…")
+          : missingSober
+            ? t("Instalar Sober", "Install Sober")
+            : sample?.running
+              ? t("Em execução", "Running")
+              : waiting
+                ? t("Iniciando…", "Starting…")
+                : g.launch
+                  ? t("Jogar agora", "Play now")
+                  : g.name.includes("Sober")
+                    ? t("Conhecer Sober", "About Sober")
+                    : g.versions.length
+                      ? t("Reparar instalação", "Repair installation")
+                      : t("Baixar Roblox", "Get Roblox")}
       </button>
       {!games && (
         <button className="heroAlt" onClick={() => go(g.launch ? 1 : 7)}>
@@ -290,6 +305,9 @@ function Shell() {
   const { data, page, error, notice, busy, sample } = useApp();
   useEffect(monitor, []);
   useEffect(() => {
+    if (data && !busy) void setupSober(data.game);
+  }, [data, busy]);
+  useEffect(() => {
     if (notice) {
       const id = setTimeout(() => set({ notice: "" }), 6500);
       return () => clearTimeout(id);
@@ -367,6 +385,11 @@ function Shell() {
             className={"toast " + (error ? "warn" : "")}
           >
             {error || notice}
+            {error && page !== 9 && (
+              <button onClick={() => go(9)}>
+                {t("Ver soluções", "Find help")}
+              </button>
+            )}
             <button
               className="icon"
               aria-label={t("Fechar", "Close")}
@@ -384,6 +407,8 @@ function Shell() {
               <Games />
             ) : [3, 4, 5].includes(page) ? (
               <Library />
+            ) : page === 9 ? (
+              <Problems />
             ) : (
               <System />
             )}

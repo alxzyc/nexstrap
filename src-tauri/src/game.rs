@@ -114,6 +114,37 @@ fn scan(root: &Path) -> Vec<Target> {
     found.sort_by_key(|e| std::cmp::Reverse(e.0));
     found.into_iter().map(|e| e.1).collect()
 }
+pub fn open_resource(resource: &str) -> Result<()> {
+    let url = match resource {
+        "sober" => "https://vinegarhq.org/Sober/Installation.html",
+        "trouble" => "https://vinegarhq.org/Sober/Troubleshooting.html",
+        "flatpak" => "https://flatpak.org/setup/",
+        "fuse" => "https://docs.appimage.org/user-guide/troubleshooting/fuse.html",
+        "webview" => "https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
+        "status" => "https://status.roblox.com/",
+        "roblox" => "https://www.roblox.com/download",
+        "support" => "https://en.help.roblox.com/hc/en-us",
+        "release" => "https://github.com/alxzyc/nexstrap/releases/latest",
+        "issue" => "https://github.com/alxzyc/nexstrap/issues",
+        _ => return Err("unsupported"),
+    };
+    #[cfg(windows)]
+    {
+        open(url)
+    }
+    #[cfg(target_os = "linux")]
+    {
+        spawn("/usr/bin/xdg-open", &[url])
+    }
+}
+
+#[test]
+fn resource_rejects_arbitrary_destinations() {
+    for value in ["https://example.com", "file:///tmp/test", "sober?url=x", ""] {
+        assert_eq!(open_resource(value), Err("unsupported"));
+    }
+}
+
 #[cfg(windows)]
 fn open(uri: &str) -> Result<()> {
     use windows::{
@@ -409,11 +440,42 @@ fn sober_scopes_and_missing_runtime() {
 }
 
 #[cfg(target_os = "linux")]
+pub fn install_sober_flatpak() -> Result<()> {
+    if std::env::var_os("NEXSTRAP_SKIP_SOBER_INSTALL").is_some() {
+        return Err("unsupported");
+    }
+    let game = RobloxAdapter.discover();
+    if game.launch {
+        return Ok(());
+    }
+    if game.status != "missing" {
+        return Err(game.status);
+    }
+    let status = std::process::Command::new("/usr/bin/flatpak")
+        .args([
+            "install",
+            "--user",
+            "--noninteractive",
+            "--from",
+            "https://dl.flathub.org/repo/appstream/org.vinegarhq.Sober.flatpakref",
+        ])
+        .env_remove("LD_LIBRARY_PATH")
+        .status()
+        .map_err(|_| "sober_install")?;
+    if status.success() && RobloxAdapter.discover().launch {
+        Ok(())
+    } else {
+        Err("sober_install")
+    }
+}
+
+#[cfg(target_os = "linux")]
 impl GameAdapter for RobloxAdapter {
     fn discover(&self) -> Installation {
         sober_installation(|scope| {
             let result = std::process::Command::new("/usr/bin/flatpak")
                 .args(["info", scope, "--show-commit", "org.vinegarhq.Sober"])
+                .env_remove("LD_LIBRARY_PATH")
                 .output()?;
             Ok(result.status.success().then(|| {
                 format!(
@@ -440,6 +502,7 @@ impl GameAdapter for RobloxAdapter {
 fn spawn(cmd: &str, args: &[&str]) -> Result<()> {
     let mut child = std::process::Command::new(cmd)
         .args(args)
+        .env_remove("LD_LIBRARY_PATH")
         .spawn()
         .map_err(|_| "launch")?;
     std::thread::spawn(move || {

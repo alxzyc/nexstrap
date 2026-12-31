@@ -126,6 +126,21 @@ async fn help(state: State<'_, Shared>) -> Result<()> {
     run(state, |r| r.game.help())
 }
 #[tauri::command]
+async fn help_resource(resource: String) -> Result<()> {
+    game::open_resource(&resource)
+}
+#[tauri::command]
+async fn install_sober() -> Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        tauri::async_runtime::spawn_blocking(game::install_sober_flatpak)
+            .await
+            .map_err(|_| "sober_install")?
+    }
+    #[cfg(not(target_os = "linux"))]
+    Err("unsupported")
+}
+#[tauri::command]
 async fn change(
     state: State<'_, Shared>,
     version: String,
@@ -206,6 +221,8 @@ fn main() {
             preferences,
             launch,
             help,
+            install_sober,
+            help_resource,
             change,
             export_json,
             remove_backup

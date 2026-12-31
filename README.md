@@ -1,5 +1,19 @@
 # Nexstrap
 
+## Problemas na instalação
+
+Abra **Problemas** no menu lateral para pesquisar sintomas e mensagens de erro. A seção também sugere soluções com base no diagnóstico local. Se o launcher ainda não abre, comece por estes passos.
+
+- **Windows** — use o [instalador x64 do Nexstrap](https://github.com/alxzyc/nexstrap/releases/latest). Se a janela ficar em branco, instale ou repare o [WebView2 Evergreen](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Para corrigir o protocolo do jogo, reinstale o [Roblox Player](https://www.roblox.com/download).
+- **Linux** — abra o DEB com o instalador de pacotes ou permita a execução do AppImage. Se faltar uma biblioteca, consulte o [guia do FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html). Verifique também a configuração do [Flatpak](https://flatpak.org/setup/) e os [requisitos do Sober](https://vinegarhq.org/Sober/Installation.html).
+- **Partidas** — confira o [estado dos serviços do Roblox](https://status.roblox.com/) antes de reinstalar.
+
+## Instalação do Sober na versão em desenvolvimento
+
+Na primeira abertura no Linux, o Nexstrap verifica se o Sober está instalado para o usuário ou para o sistema. Se faltar, baixa o Sober e os runtimes do Flathub para o usuário atual. O download pode ocupar vários GB. O DEB declara o Flatpak como dependência. Para AppImage, instale o Flatpak antes de abrir. Se o download falhar, use **Instalar Sober** para tentar novamente. O primeiro acesso ao Roblox ainda exige a configuração do Sober. No WSL 2 testado, a ausência das tabelas DMI impede a partida.
+
+## Sobre o projeto
+
 Launcher desktop experimental para Roblox, com perfis locais, diagnóstico de instalação, medição de CPU/RAM e backups por versão. Aplicativo independente, sem vínculo com Roblox Corporation. O Windows é a plataforma principal. No Ubuntu 24.04, a descoberta e a abertura do Sober foram verificadas em X11 virtual. A partida em Linux ainda requer validação.
 
 ## Perfil Extreme no Windows
