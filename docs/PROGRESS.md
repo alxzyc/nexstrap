@@ -10,7 +10,7 @@ Fase 09, prévia local Windows x64. Ver [medição real](BENCHMARK-0.2.md), [com
 | Ganho em outros jogos | UNVERIFIED | Texturas mais simples e menos memória gráfica dedicada na cena avaliada. Sem FPS medido ou confirmação isolada de cada flag. |
 | Configuração | TESTED | Criação de backup e escrita reais. Restauração exata, falha pós-gravação com rollback e corrupção cobertas em diretórios temporários. |
 | Perfil, idioma e distribuição | TESTED | 17 testes Rust + 17 Vitest, lint, formatadores, Clippy, tsc, build e npm audit sem alertas. Instalador gerado, não executado. |
-| Linux e Sober | UNVERIFIED | Adapter Flatpak experimental. Faltam CI, Linux e conta de teste compatível. |
+| Linux e Sober | TESTED | Ubuntu 24.04 em Xvfb, descoberta e janela inicial do Sober confirmadas. Partida Linux pendente. |
 | Publicação e atualização | BLOCKED | Licença, chaves, assinatura e canal aguardam definição. |
 | Recursos | UNSUPPORTED | Limite externo de FPS, temperatura, bandeja própria, autostart e Store. |
 
@@ -24,3 +24,4 @@ Linux: descoberta do Sober por usuário e sistema, diagnóstico de Flatpak ausen
 Certificado em CurrentUser/Root apenas. Ambos os EXEs local-signed retornaram Valid. Diagnóstico Linux x86_64 musl compilado e ELF verificado em artifacts/0.2.0/linux-x64. CI ampliada com teste da janela do DEB no Xvfb. Execução Ubuntu, Wayland e Sober pendentes de ambiente Linux.
 Ambiente Ubuntu 24.04: scripts/linux-setup.sh prepara dependências e Sober. scripts/linux-release.sh gera DEB e AppImage, testa as janelas extraídas e consulta o adaptador. Sintaxe Bash validada. Pacote de fontes em .local/nexstrap-linux-source.tar.gz para extrair no sistema de arquivos Linux. Ativação do WSL iniciada. CI Ubuntu configurada para verificar o AppImage e a descoberta real do Sober.
 WSL 2 solicitado. Windows registrou LxssManager e vmcompute em pending.xml. Imagem Ubuntu 24.04 amd64 baixada com SHA-256 conferido. Após reiniciar, executar scripts/wsl-build.ps1. Primeiro envio main confirmado. Acompanhar Actions 52811005542.
+31/12/2026. Revisão 4b240fb com GitHub Actions 52971645377 aprovado em Windows, Ubuntu e RustSec. Janelas DEB e AppImage verificadas no Ubuntu. Teste 52971918854 confirmou descoberta do Sober 35a8fca4190d e janela via Xvfb. Windows abriu a experiência 6888797 no Player oficial. WSL local bloqueado pelo evento 44 do Hyper-V durante o boot. Release 505386688 em rascunho com EXE de assinatura local, DEB, AppImage e SHA256SUMS conferidos.

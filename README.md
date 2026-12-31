@@ -1,6 +1,6 @@
 # Nexstrap
 
-Launcher desktop experimental para Roblox, com perfis locais, diagnóstico de instalação, medição de CPU/RAM e backups por versão. Aplicativo independente, sem vínculo com Roblox Corporation. O Windows é a plataforma principal. Linux + Sober aguarda validação em máquina real.
+Launcher desktop experimental para Roblox, com perfis locais, diagnóstico de instalação, medição de CPU/RAM e backups por versão. Aplicativo independente, sem vínculo com Roblox Corporation. O Windows é a plataforma principal. No Ubuntu 24.04, a descoberta e a abertura do Sober foram verificadas em X11 virtual. A partida em Linux ainda requer validação.
 
 ## Perfil Extreme no Windows
 
